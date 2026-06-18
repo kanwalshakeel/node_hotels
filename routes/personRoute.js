@@ -1,21 +1,43 @@
 const express=require('express');
 const router=express.Router();
 const users=require('../models/person')
+const {jwtmiddleware,generateToken}=require('../jwt');
 
-
-router.post('/',async(req,res)=>{
+router.post('/signup',async(req,res)=>{
     try{
      const data=req.body;
      const person= new users(data);
       await person.save();
+      const payload={
+        id:person.id,
+        username:person.username
+      }
+      const token=generateToken(payload);
+      console.log(token)
       res.status(200).send("data saved successfully")
     }
 
     catch(error){
-     res.status(500).send("server error")
      console.log(error);
+     res.status(500).send("server error")
     }
 })
+
+
+router.get('/profile',jwtmiddleware,async(req,res)=>{
+    try{
+        const userdata=req.userpayload;
+        const id=userdata.id;
+        const response=await users.findById(id);
+        res.status(200).json(response)
+    }
+    catch(error){
+       console.log(error);
+       res.status(500).send("server error")
+    }
+})
+
+
 
 router.get('/',async(req,res)=>{
     try{
@@ -44,6 +66,21 @@ router.get('/:workType',async (req,res)=>{
         }
     }
     catch{
+         res.status(500).json({error:'server error'});
+    }
+})
+
+router.delete('/:id',(req,res)=>{
+    try{
+        const id=req.params.id;
+        const response=user.findByIdAndRemove(id);
+        if(!response) return res.status(404).json({error:"user not found"});
+        console.log("user deleted");
+        res.status(200).json({message:"user deleted successfully"});
+
+    }
+    catch(error){
+        console.log(error);
          res.status(500).json({error:'server error'});
     }
 })
