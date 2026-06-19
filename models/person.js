@@ -34,24 +34,26 @@ const personSchema=new mongoose.Schema({
 personSchema.pre('save',async function(){
   const person=this
     const salt= await bcrypt.genSalt(10);
-    if(!person.isModified('password'))  return
-        // return next();
+    if(!person.isModified('password'))  
+        return ;
     try{
       const hashpassword=await bcrypt.hash(person.password,salt);
       person.password=hashpassword;
-    //   next();
+    
     }
     catch(error){
       
-        // return next(error);
-        return error;
+        throw error;
+        
     }
 })
 
 personSchema.methods.comparepassword=async function(candidatepassword){
 
     try{
+
     const ismatch=await bcrypt.compare(candidatepassword,this.password)
+    return ismatch;
     }
     catch(error){
         throw error;

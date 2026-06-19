@@ -23,6 +23,30 @@ router.post('/signup',async(req,res)=>{
     }
 })
 
+router.post('/login',async(req,res)=>{
+    try{
+     const {username,password}=req.body;
+     const user=await users.findOne({username:username})
+     if(!user || !(await user.comparepassword(password))){
+        return res.status(404).json({message:"invalid username or password"});}
+     
+    const payload={
+         id:user.id,
+         username:user.username
+    }
+    const token=generateToken(payload);
+    res.json(token)
+
+     
+
+      
+    }
+    catch(error){
+        console.log(error);
+     res.status(500).send("server error")
+    }
+})
+
 
 router.get('/profile',jwtmiddleware,async(req,res)=>{
     try{
